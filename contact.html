@@ -22,6 +22,7 @@
       --dark-2:     #162030;
       --dark-3:     #1e2d3d;
       --blue:       #2D7DD2;
+      --blue-btn:   #2A72C0;
       --blue-light: #4d97e8;
       --white:      #ffffff;
       --text-dim:   rgba(255,255,255,0.55);
@@ -49,7 +50,7 @@
     .nav-links a { font-size: 0.875rem; font-weight: 500; color: var(--text-mid); transition: color 0.2s; }
     .nav-links a:hover, .nav-links a.active { color: var(--white); }
     .nav-links .btn-nav {
-      background: var(--blue); color: var(--white);
+      background: var(--blue-btn); color: var(--white);
       padding: 10px 22px; border-radius: 6px;
       font-weight: 600; font-size: 0.875rem; transition: background 0.2s;
     }
@@ -119,7 +120,7 @@
     select option { background: var(--dark-2); color: var(--white); }
     textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
     .btn-submit {
-      width: 100%; background: var(--blue); color: var(--white);
+      width: 100%; background: var(--blue-btn); color: var(--white);
       border: none; border-radius: 8px; padding: 16px 28px;
       font-family: 'Inter', sans-serif; font-size: 1rem; font-weight: 700;
       cursor: pointer; transition: background 0.2s, transform 0.2s; margin-top: 8px;
@@ -194,7 +195,7 @@
     .footer-col ul a { font-size: 0.88rem; color: var(--text-dim); transition: color 0.2s; }
     .footer-col ul a:hover { color: var(--white); }
     .footer-bottom { padding-top: 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .footer-bottom p { font-size: 0.8rem; color: rgba(255,255,255,0.25); }
+    .footer-bottom p { font-size: 0.8rem; color: rgba(255,255,255,0.6); }
 
     /* ─── Responsive ─────────────────────────── */
     @media (max-width: 960px) {
@@ -299,7 +300,7 @@
           <span class="form-alt-divider">or</span>
           <a href="sms:+13027405066" class="btn-text-me">Text Me Directly</a>
         </div>
-        <p class="form-note">We respond within one business day. Your information is never shared or sold.</p>
+        <p class="form-note">We respond within one business day. We use your details only to reply about your project and never sell them. <a href="privacy.html" style="color:inherit;text-decoration:underline">Privacy Policy</a></p>
         <div class="success-message" id="success-msg">Message sent. Brennan will be in touch with you shortly.</div>
       </form>
     </div>
@@ -385,7 +386,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <p>&copy; 2026 Fieldstone Oversight. All rights reserved.</p>
+      <p>&copy; 2026 Fieldstone Oversight. All rights reserved. &middot; <a href="privacy.html" style="color:inherit">Privacy</a> &middot; <a href="terms-of-use.html" style="color:inherit">Terms of Use</a></p>
       <p>fieldstoneoversight.com</p>
     </div>
   </footer>

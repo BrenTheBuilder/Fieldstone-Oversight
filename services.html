@@ -22,6 +22,7 @@
       --dark-2:     #162030;
       --dark-3:     #1e2d3d;
       --blue:       #2D7DD2;
+      --blue-btn:   #2A72C0;
       --blue-light: #4d97e8;
       --blue-dim:   rgba(45,125,210,0.15);
       --white:      #ffffff;
@@ -49,7 +50,7 @@
     .nav-links a { font-size: 0.875rem; font-weight: 500; color: var(--text-mid); transition: color 0.2s; }
     .nav-links a:hover, .nav-links a.active { color: var(--white); }
     .nav-links .btn-nav {
-      background: var(--blue); color: var(--white);
+      background: var(--blue-btn); color: var(--white);
       padding: 10px 22px; border-radius: 6px;
       font-weight: 600; font-size: 0.875rem; transition: background 0.2s;
     }
@@ -135,7 +136,7 @@
     .price-block .price { font-size: 1.9rem; font-weight: 800; color: var(--white); line-height: 1; }
     .price-block .price span { font-size: 1rem; font-weight: 500; color: var(--text-dim); }
     .btn-quote {
-      background: var(--blue); color: var(--white);
+      background: var(--blue-btn); color: var(--white);
       padding: 10px 20px; border-radius: 6px;
       font-size: 0.85rem; font-weight: 600; white-space: nowrap;
       transition: background 0.2s;
@@ -197,7 +198,7 @@
     .step { background: var(--dark-2); padding: 40px 28px; text-align: center; transition: background 0.2s; }
     .step:hover { background: var(--dark-3); }
     .step-number {
-      width: 44px; height: 44px; background: var(--blue);
+      width: 44px; height: 44px; background: var(--blue-btn);
       border-radius: 50%; display: flex; align-items: center; justify-content: center;
       font-size: 1rem; font-weight: 800; color: var(--white); margin: 0 auto 18px;
     }
@@ -229,7 +230,7 @@
     .footer-col ul a { font-size: 0.88rem; color: var(--text-dim); transition: color 0.2s; }
     .footer-col ul a:hover { color: var(--white); }
     .footer-bottom { padding-top: 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .footer-bottom p { font-size: 0.8rem; color: rgba(255,255,255,0.25); }
+    .footer-bottom p { font-size: 0.8rem; color: rgba(255,255,255,0.6); }
 
     /* ─── Responsive ─────────────────────────────── */
     @media (max-width: 960px) {
@@ -542,7 +543,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <p>&copy; 2026 Fieldstone Oversight. All rights reserved.</p>
+      <p>&copy; 2026 Fieldstone Oversight. All rights reserved. &middot; <a href="privacy.html" style="color:inherit">Privacy</a> &middot; <a href="terms-of-use.html" style="color:inherit">Terms of Use</a></p>
       <p>fieldstoneoversight.com</p>
     </div>
   </footer>
