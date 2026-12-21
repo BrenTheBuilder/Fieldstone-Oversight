@@ -1,8 +1,9 @@
 import express from 'express';
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { PRODUCTS, CURRENCY } from './catalog.js';
+import { countable, initVisits, isOwnOrigin, metrics, recordVisit } from './visits.js';
 
 const sha256 = (v) => createHash('sha256').update(v).digest('hex');
 const money = (cents) => `$${(cents / 100).toFixed(2).replace(/\.00$/, '')}`;
@@ -109,6 +110,31 @@ export function createApp({ stripe, db, mailer, config, log = console }) {
         break;
     }
   }
+
+  // Visit counter (operator 2026-12-20): the public pages send a text/plain beacon (no CORS preflight, no cookies).
+  const visitSalt = initVisits(db);
+  const visitLimit = limiter(240, 10 * 60 * 1000);
+  app.post('/api/visit', express.text({ type: '*/*', limit: '2kb' }), (req, res) => {
+    const origin = req.get('origin') || '';
+    if (origin) res.set('Access-Control-Allow-Origin', origin);
+    const ua = req.get('user-agent') || '';
+    if (!isOwnOrigin(origin) || !countable(ua) || !visitLimit(req.ip)) return res.status(204).end();
+    let body = {};
+    try { body = JSON.parse(typeof req.body === 'string' ? req.body : '{}') || {}; } catch { /* ignore */ }
+    try {
+      recordVisit(db, { salt: visitSalt, ip: req.ip, ua, path: String(body.p || '/'), search: String(body.q || ''),
+        referrer: String(body.r || '') });
+    } catch (err) { log.warn(`visit not counted: ${err.message}`); }
+    res.status(204).end();
+  });
+  // Totals for the owner's brain, behind its own token (METRICS_TOKEN). No token configured = no route.
+  app.get('/api/metrics', (req, res) => {
+    const want = Buffer.from(String(config.metricsToken || ''));
+    const got = Buffer.from(String(req.get('x-metrics-token') || ''));
+    if (!want.length || want.length !== got.length || !timingSafeEqual(want, got)) return res.status(404).send('Not found');
+    res.set('Cache-Control', 'no-store');
+    res.json(metrics(db, req.query.days));
+  });
 
   // Raw body is required for signature verification, so this precedes express.json().
   app.post('/api/webhook', express.raw({ type: 'application/json', limit: '1mb' }), async (req, res) => {

@@ -233,6 +233,6 @@ test('private files and server code are not served statically', async () => {
 test('the real public/ folder contains no ZIPs, databases or server files', () => {
   const pub = fileURLToPath(new URL('../public/', import.meta.url));
   const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
-  const bad = walk(pub).filter((f) => /\.(zip|xlsx|db|js|json|env)$/i.test(f) && !f.endsWith('tools.js'));
+  const bad = walk(pub).filter((f) => /\.(zip|xlsx|db|js|json|env)$/i.test(f) && !f.endsWith('tools.js') && !f.endsWith('visit.js'));
   assert.deepEqual(bad, []);
 });

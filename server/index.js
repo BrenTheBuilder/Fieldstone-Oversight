@@ -20,6 +20,7 @@ const config = {
   automaticTax: env.STRIPE_AUTOMATIC_TAX === 'true',
   linkHours: Number(env.DOWNLOAD_LINK_HOURS) || 72,
   supportEmail: env.SUPPORT_EMAIL || 'brennan@fieldstoneoversight.com',
+  metricsToken: env.METRICS_TOKEN || '',
   prices: Object.fromEntries(Object.entries(PRODUCTS).map(([slug, p]) => [slug, env[p.priceEnv]])),
 };
 
