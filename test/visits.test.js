@@ -65,3 +65,20 @@ test('no token configured: metrics stay hidden', async () => {
   try { assert.equal((await fetch(`${s.base}/api/metrics`, { headers: { 'x-metrics-token': '' } })).status, 404); }
   finally { s.close(); }
 });
+
+test('metrics carry an order-health summary with no emails', () => {
+  const db = openDb(':memory:');
+  initVisits(db);
+  const add = db.prepare("INSERT INTO orders (session_id, slug, status, amount, email, created_at, paid_at, emailed_at) VALUES (?, 's', ?, ?, 'a@b.co', datetime('now', ?), ?, ?)");
+  add.run('s1', 'paid', 2900, '-1 day', new Date().toISOString(), 'x');
+  add.run('s2', 'pending', 2900, '-3 hours', null, null);
+  add.run('s3', 'flagged', 2900, '-1 day', null, null);
+  add.run('s4', 'paid', 4900, '-2 hours', '2026-01-01 00:00:00', null);
+  const o = metrics(db, 30).orders;
+  assert.equal(o.paid.n, 2);
+  assert.equal(o.paid.cents, 7800);
+  assert.equal(o.stale_pending, 1);
+  assert.equal(o.flagged, 1);
+  assert.equal(o.unsent, 1);
+  assert.ok(!JSON.stringify(o).includes('@'));
+});

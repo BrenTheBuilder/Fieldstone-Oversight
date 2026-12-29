@@ -81,5 +81,22 @@ export function metrics(db, days = 30) {
   const sources = db.prepare('SELECT source, SUM(visitors) AS visitors FROM site_sources WHERE day >= ? GROUP BY source '
     + 'ORDER BY 2 DESC LIMIT 20').all(since);
   const plain = (rows) => rows.map((r) => ({ ...r }));
-  return { daily: plain(daily), pages: plain(pages), sources: plain(sources) };
+  return { daily: plain(daily), pages: plain(pages), sources: plain(sources), orders: orderSummary(db, since) };
+}
+
+// Order health for the owner's brain (2026-12-29): counts and amounts only, never an email or a session id.
+// stale_pending: checkouts started over an hour ago that never completed or expired (a missed webhook);
+// unsent: paid orders whose download email never went out.
+export function orderSummary(db, since) {
+  const has = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'orders'").get();
+  if (!has) return null;
+  const one = (sql, ...args) => db.prepare(sql).get(...args);
+  return {
+    paid: one("SELECT COUNT(*) AS n, COALESCE(SUM(amount), 0) AS cents FROM orders WHERE status = 'paid' AND date(created_at) >= ?", since),
+    failed: one("SELECT COUNT(*) AS n FROM orders WHERE status = 'failed' AND date(created_at) >= ?", since).n,
+    flagged: one("SELECT COUNT(*) AS n FROM orders WHERE status = 'flagged'").n,
+    stale_pending: one("SELECT COUNT(*) AS n FROM orders WHERE status = 'pending' AND created_at < datetime('now', '-1 hour') AND created_at > datetime('now', '-2 days')").n,
+    unsent: one("SELECT COUNT(*) AS n FROM orders WHERE status = 'paid' AND emailed_at IS NULL AND paid_at < datetime('now', '-15 minutes')").n,
+    last_paid_at: (one("SELECT MAX(paid_at) AS t FROM orders WHERE status = 'paid'") || {}).t || null,
+  };
 }
