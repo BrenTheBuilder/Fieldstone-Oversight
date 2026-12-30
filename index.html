@@ -15,7 +15,8 @@
   <meta name="twitter:image" content="https://fieldstoneoversight.com/og-image.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" /></noscript>
   <style>
     /* ─── Variables ──────────────────────────────────── */
     :root {
@@ -105,7 +106,7 @@
     .hero-bg {
       position: absolute;
       inset: 0;
-      background-image: url('https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=1600&q=80');
+      background-image: url('https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800&q=60&fm=webp');
       background-size: cover;
       background-position: center 30%;
       z-index: 0;
@@ -644,6 +645,7 @@
       .founder-photo { max-width: 400px; }
       .footer-grid { grid-template-columns: 1fr; gap: 40px; }
     }
+    @media (min-width: 900px) { .hero-bg { background-image: url('https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=1600&q=65&fm=webp'); } }
     @media (max-width: 640px) {
       nav { padding: 0 4%; }
       .nav-links { display: none; }
@@ -813,7 +815,7 @@
     <div class="container">
       <div class="founder-grid">
         <div class="founder-photo fade-up">
-          <img src="headshot.png" alt="Brennan O'Quinn, Founder" />
+          <img src="headshot-718.webp" srcset="headshot-480.webp 480w, headshot-718.webp 718w" sizes="(max-width: 900px) 90vw, 480px" alt="Brennan O'Quinn, Founder" width="718" height="683" loading="lazy" decoding="async" />
         </div>
         <div class="founder-text fade-up delay-2">
           <p class="eyebrow">The Founder</p>
