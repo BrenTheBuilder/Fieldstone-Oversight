@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { PRODUCTS, CURRENCY } from './catalog.js';
 import { countable, initVisits, isOwnOrigin, metrics, recordVisit } from './visits.js';
+import { moneySummary } from './money.js';
 
 const sha256 = (v) => createHash('sha256').update(v).digest('hex');
 const money = (cents) => `$${(cents / 100).toFixed(2).replace(/\.00$/, '')}`;
@@ -128,12 +129,13 @@ export function createApp({ stripe, db, mailer, config, log = console }) {
     res.status(204).end();
   });
   // Totals for the owner's brain, behind its own token (METRICS_TOKEN). No token configured = no route.
-  app.get('/api/metrics', (req, res) => {
+  app.get('/api/metrics', async (req, res) => {
     const want = Buffer.from(String(config.metricsToken || ''));
     const got = Buffer.from(String(req.get('x-metrics-token') || ''));
     if (!want.length || want.length !== got.length || !timingSafeEqual(want, got)) return res.status(404).send('Not found');
     res.set('Cache-Control', 'no-store');
-    res.json(metrics(db, req.query.days));
+    // money from Stripe for the brain's money screen (operator 2026-12-29)
+    res.json({ ...metrics(db, req.query.days), money: await moneySummary(stripe) });
   });
 
   // Raw body is required for signature verification, so this precedes express.json().
