@@ -19,8 +19,9 @@ export async function computeMoney(stripe, now = new Date()) {
     month: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)),
     d30: new Date(now.getTime() - 30 * 864e5),
     d365: new Date(now.getTime() - 365 * 864e5),
+    year: new Date(Date.UTC(now.getUTCFullYear(), 0, 1)),
   };
-  const w = { month: windowZero(), d30: windowZero(), d365: windowZero() };
+  const w = { month: windowZero(), d30: windowZero(), d365: windowZero(), year: windowZero() };
   const secs = (d) => Math.floor(d.getTime() / 1000);
   for await (const b of stripe.balanceTransactions.list({ created: { gte: secs(starts.d365) }, limit: 100 })) {
     if (SKIP.has(b.type)) continue;
@@ -34,21 +35,26 @@ export async function computeMoney(stripe, now = new Date()) {
     }
   }
   let mrr = 0, subscribers = 0, cancelling = 0;
+  const payers = new Set(); // customers paying now: a live subscription, or a kept charge in the last 365 days
   for await (const s of stripe.subscriptions.list({ status: 'all', limit: 100 })) {
     if (!LIVE.has(s.status)) continue;
     subscribers += 1;
+    payers.add(s.customer);
     if (s.cancel_at_period_end) cancelling += 1;
     for (const i of s.items.data) {
       const rec = i.price.recurring || {};
       mrr += ((i.price.unit_amount || 0) * (i.quantity || 1) * (PER_MONTH[rec.interval] ?? 1)) / (rec.interval_count || 1);
     }
   }
+  for await (const ch of stripe.charges.list({ created: { gte: secs(starts.d365) }, limit: 100 })) {
+    if (ch.status === 'succeeded' && !ch.refunded) payers.add(ch.customer || ch.id);
+  }
   let started = 0, paid = 0;
   for await (const c of stripe.checkout.sessions.list({ created: { gte: secs(starts.d30) }, limit: 100 })) {
     started += 1;
     if (c.status === 'complete') paid += 1;
   }
-  return { currency: 'usd', as_of: now.toISOString(), ...w, mrr_cents: Math.round(mrr), subscribers, cancelling,
+  return { currency: 'usd', as_of: now.toISOString(), ...w, mrr_cents: Math.round(mrr), subscribers, paying_customers: payers.size, cancelling,
     checkouts_30d: { started, paid } };
 }
 

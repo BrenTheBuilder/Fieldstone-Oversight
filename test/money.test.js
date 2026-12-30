@@ -15,10 +15,11 @@ test('net, refunds, fees, monthly revenue and checkouts', async () => {
       { type: 'payout', amount: -6670, fee: 0, net: -6670, created: ts(2026, 12, 1) },
     ]) },
     subscriptions: { list: list([
-      { status: 'active', cancel_at_period_end: false, items: { data: [{ price: { unit_amount: 9900, recurring: { interval: 'year', interval_count: 1 } }, quantity: 1 }] } },
+      { status: 'active', cancel_at_period_end: false, customer: 'cus_a', items: { data: [{ price: { unit_amount: 9900, recurring: { interval: 'year', interval_count: 1 } }, quantity: 1 }] } },
       { status: 'canceled', cancel_at_period_end: false, items: { data: [{ price: { unit_amount: 500, recurring: { interval: 'month' } }, quantity: 1 }] } },
     ]) },
     checkout: { sessions: { list: list([{ status: 'complete' }, { status: 'expired' }]) } },
+    charges: { list: list([{ status: 'succeeded', refunded: true, customer: 'cus_x', id: 'ch_1' }, { status: 'succeeded', refunded: false, customer: null, id: 'ch_2' }]) },
   };
   const m = await computeMoney(stripe, new Date(Date.UTC(2026, 11, 30, 12)));
   assert.deepEqual(m.month, { gross: 2900, refunds: 2900, fees: 114, net: -114, charges: 1 });
@@ -26,6 +27,7 @@ test('net, refunds, fees, monthly revenue and checkouts', async () => {
   assert.equal(m.d365.net, 6556);
   assert.equal(m.mrr_cents, 825);
   assert.equal(m.subscribers, 1);
+  assert.equal(m.paying_customers, 2);
   assert.deepEqual(m.checkouts_30d, { started: 2, paid: 1 });
 });
 
